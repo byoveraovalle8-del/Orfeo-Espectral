@@ -7,10 +7,17 @@ mediciones reales de un puente ni registros de un sismo específico.
 import numpy as np
 import matplotlib.pyplot as plt
 
+# === MEJORA V2 ===
+import mejoras_orfeo as mo
+
 
 def render_ejercicio(numero, st, NAVY, GOLD, CYAN, figura_a_bytes):
     st.divider()
     st.caption("Laboratorio académico · resultados reproducibles con parámetros editables")
+    # === MEJORA V2: etiqueta de nivel y desarrollo paso a paso ===
+    mo.banner_nivel(st, numero)
+    mo.mostrar_pasos(st, numero)
+    # === FIN MEJORA V2 ===
     fig = None
 
     if numero == 3:
@@ -214,17 +221,25 @@ def render_ejercicio(numero, st, NAVY, GOLD, CYAN, figura_a_bytes):
         x=np.exp(-.06*t)*(0.8*np.sin(2*np.pi*f1*t)+.35*np.sin(2*np.pi*f2*t))+0.025*rng.normal(size=N)
         X=np.fft.rfft(x*np.hanning(N)); freq=np.fft.rfftfreq(N,1/fs); amp=2*np.abs(X)/np.sum(np.hanning(N))
         mask=(freq>0)&(freq<12)
-        fpeak=freq[mask][np.argsort(amp[mask])[-2:]]
+        # === MEJORA V2: detector robusto de máximos locales (no top-2 bins) ===
+        picos = mo.detectar_picos_modos(freq, amp, fmin=0.0, fmax=12.0,
+                                        separacion_hz=0.30, umbral_rel=0.12)
+        fpeak = [f for f, _ in picos]
         fig,axs=plt.subplots(2,1,figsize=(10,6))
         axs[0].plot(t,x,color=NAVY); axs[0].set_title("Respuesta vibratoria sintética")
         axs[0].set_xlabel("Tiempo (s)"); axs[0].set_ylabel("Amplitud relativa")
         axs[1].plot(freq[mask],amp[mask],color=CYAN); axs[1].set_title("Espectro FFT con ventana Hann")
         axs[1].set_xlabel("Frecuencia (Hz)"); axs[1].set_ylabel("Magnitud relativa")
+        for f_p, a_p in picos:
+            axs[1].plot(f_p, a_p, "o", color=GOLD, ms=7)
+            axs[1].annotate(f"{f_p:.2f} Hz", (f_p, a_p),
+                            textcoords="offset points", xytext=(6, 6), fontsize=8)
         for ax in axs: ax.grid(alpha=.25)
         st.latex(r"X_H[k]=\sum_{n=0}^{N-1}x[n]\,w[n]\,e^{-i2\pi kn/N}")
         st.latex(r"w[n]=\sin^2\!\left(\frac{\pi n}{N-1}\right)")
-        st.write(f"**Frecuencias modales introducidas en la simulación:** {f1:.2f} Hz y {f2:.2f} Hz.")
-        st.write("**Picos espectrales principales aproximados (Hz):** "+", ".join(f"{v:.2f}" for v in sorted(fpeak)))
+        st.write(f"**Frecuencias modales nominales de la simulación:** {f1:.2f} Hz y {f2:.2f} Hz.")
+        st.write("**Picos detectados (máximos locales prominentes):** "
+                 + ", ".join(f"{f:.2f} Hz" for f, _ in picos))
         st.warning("Este es un ejemplo sintético didáctico. No constituye diagnóstico estructural ni reemplaza mediciones, identificación modal ni evaluación profesional.")
 
     elif numero == 10:
@@ -261,5 +276,20 @@ def render_ejercicio(numero, st, NAVY, GOLD, CYAN, figura_a_bytes):
             mime="image/png",
             key=f"download_ex_{numero}",
         )
+        # === MEJORA V2: solución .tex y .pdf ===
+        mo.descargar_solucion_tex(
+            st, numero, f"Ejercicio {numero} · Orfeo Espectral",
+            {"Configuración": "controles superiores de la página"},
+            [r"$X[k]=\sum_{n=0}^{N-1}x[n]\,e^{-i2\pi kn/N}$"],
+            notas="Señal didáctica sintética; no constituye diagnóstico estructural.",
+        )
+        mo.descargar_solucion_pdf(
+            st, numero, f"Ejercicio {numero} · Orfeo Espectral",
+            {"Configuración": "controles superiores de la página"},
+            ["Desarrollo algebraico completo en el Capítulo III del informe.",
+             "Espectro discreto: X[k] = suma de x[n] e^{-i 2π k n / N}."],
+            figura_bytes=imagen,
+        )
+        # === FIN MEJORA V2 ===
         plt.close(fig)
     st.caption(f"Ejercicio {numero} de 10 · Orfeo Espectral")

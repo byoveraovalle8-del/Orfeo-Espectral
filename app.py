@@ -68,6 +68,9 @@ from ejercicio_01 import construir as construir_ejercicio_01
 from ejercicio_02 import construir as construir_ejercicio_02
 from ejercicios_03_10 import render_ejercicio
 
+# === MEJORA V2: módulo de niveles, pasos, exportación y páginas nuevas ===
+import mejoras_orfeo as mo
+
 # ---------------------------------------------------------------------------
 # Identidad visual: azul marino, dorado, blanco, cian
 # ---------------------------------------------------------------------------
@@ -277,6 +280,10 @@ MENU = [
     "DFT y FFT",
     "Muestreo y Nyquist",
     "Aplicaciones civiles",
+    # === MEJORA V2 ===
+    "Orfeo: el mito y las ondas",
+    "Resonancia y FRF (1 GDL)",
+    # === FIN MEJORA V2 ===
     "Ejercicio 1 · Señal sinusoidal",
     "Ejercicio 2 · Serie de Fourier",
     "Ejercicio 3 · Transformada exponencial",
@@ -288,6 +295,9 @@ MENU = [
     "Ejercicio 9 · Vibración de puente",
     "Ejercicio 10 · Señal sísmica",
     "Laboratorio libre",
+    # === MEJORA V2 ===
+    "Glosario y autoevaluación",
+    # === FIN MEJORA V2 ===
     "Resultados y exportación",
 ]
 
@@ -330,7 +340,7 @@ if menu == "Inicio":
         ("2 · Motor matemático", "Series de Fourier, transformadas, DFT y FFT."),
         ("3 · Motor gráfico", "Señales, espectros y comparaciones superpuestas."),
         ("4 · Aplicaciones civiles", "Vibración de puentes, edificios y señales sísmicas."),
-        ("5 · Exportación", "Gráficas PNG, datos CSV e informes."),
+        ("5 · Exportación", "Gráficas PNG, soluciones .tex / .pdf y datos CSV del Laboratorio libre."),
         ("Capítulo III", "Diez ejercicios del laboratorio integrados por módulo."),
     ]
     columnas = st.columns(3)
@@ -344,9 +354,8 @@ if menu == "Inicio":
     st.markdown("**Stack tecnológico**")
     st.markdown(
         '<span class="tag">Python</span><span class="tag">NumPy</span>'
-        '<span class="tag">SciPy</span><span class="tag">SymPy</span>'
         '<span class="tag">Matplotlib</span><span class="tag">Streamlit</span>'
-        '<span class="tag">Pandas</span>',
+        '<span class="tag">Pandas</span><span class="tag">ReportLab</span>',
         unsafe_allow_html=True,
     )
 
@@ -764,6 +773,23 @@ elif numero == 1:
         mime="image/png",
         key="dl_ex1",
     )
+    # === MEJORA V2: exportación de la solución ===
+    mo.descargar_solucion_tex(
+        st, 1, "Ejercicio 1 · Identificación de una señal sinusoidal",
+        {"Amplitud A (m)": "0.04", "Frecuencia f (Hz)": "2.00",
+         "Fase φ": "60° (π/3 rad)", "Periodo T (s)": "0.50"},
+        [r"$x(t)=A\cos(2\pi f t+\varphi),\quad \omega=2\pi f,\quad T=1/f$"],
+        notas="Señal idealizada de demostración; no es una medición experimental.",
+    )
+    mo.descargar_solucion_pdf(
+        st, 1, "Ejercicio 1 · Identificación de una señal sinusoidal",
+        {"Amplitud A (m)": "0.04", "Frecuencia f (Hz)": "2.00",
+         "Fase φ": "60° (π/3 rad)", "Periodo T (s)": "0.50"},
+        ["x(t) = A cos(2π f t + φ); ω = 2π f; T = 1/f.",
+         "Desarrollo algebraico completo en el Capítulo III del informe."],
+        figura_bytes=imagen,
+    )
+    # === FIN MEJORA V2 ===
     cerrar_figura(fig)
 
 elif numero == 2:
@@ -784,10 +810,36 @@ elif numero == 2:
         mime="image/png",
         key="dl_ex2",
     )
+    # === MEJORA V2: exportación de la solución ===
+    mo.descargar_solucion_tex(
+        st, 2, "Ejercicio 2 · Serie de Fourier de una onda cuadrada",
+        {"Amplitud A": "1.00", "Periodo T (s)": "2.00",
+         "f0 (Hz)": "0.50", "ω0 (rad/s)": "π"},
+        [r"$x(t)=\frac{4A}{\pi}\sum_{n=0}^{\infty}\frac{\sin((2n+1)\omega_0 t)}{2n+1}$"],
+        notas="Fenómeno de Gibbs: sobreimpulso cercano al 9 % en las discontinuidades.",
+    )
+    mo.descargar_solucion_pdf(
+        st, 2, "Ejercicio 2 · Serie de Fourier de una onda cuadrada",
+        {"Amplitud A": "1.00", "Periodo T (s)": "2.00", "f0 (Hz)": "0.50"},
+        ["Serie truncada de armónicos impares; desarrollo completo en el Capítulo III."],
+        figura_bytes=imagen,
+    )
+    # === FIN MEJORA V2 ===
     cerrar_figura(fig)
 
 elif numero in (3, 4, 5, 6, 7, 8, 9, 10):
     render_ejercicio(numero, st, NAVY, GOLD, CYAN, figura_a_bytes)
+
+# === MEJORA V2: páginas nuevas ===
+elif menu == "Orfeo: el mito y las ondas":
+    mo.pagina_orfeo(st, NAVY, GOLD, CYAN, figura_a_bytes)
+
+elif menu == "Resonancia y FRF (1 GDL)":
+    mo.pagina_frf(st, NAVY, GOLD, CYAN, figura_a_bytes)
+
+elif menu == "Glosario y autoevaluación":
+    mo.pagina_glosario_quiz(st)
+# === FIN MEJORA V2 ===
 
 else:  # Resultados y exportación
     st.header("Resultados y exportación")
@@ -800,10 +852,13 @@ else:  # Resultados y exportación
                 st.write(f"• {archivo}")
         else:
             st.info("Aún no hay gráficas guardadas: ejecuta los ejercicios y descarga sus PNG.")
-    st.subheader("Exportación de datos")
-    st.info(
-        "Siguiente etapa: Pandas para tablas de parámetros, series de muestras "
-        "y reportes en CSV / informe PDF."
+    st.subheader("Exportación disponible en esta versión")
+    st.markdown(
+        "- **Gráficas PNG (300 dpi):** en cada módulo y en los diez ejercicios.\n"
+        "- **Soluciones `.tex` (LaTeX compilable) y `.pdf`:** en los ejercicios 1 al 10.\n"
+        "- **Datos CSV procesados:** en el Laboratorio libre (función propia o archivo CSV).\n"
+        "- Las señales de puente y sísmicas son simulaciones didácticas; "
+        "los archivos descargados deben conservarse con sus parámetros de configuración."
     )
 
 st.caption("ORFEO ESPECTRAL · Laboratorio de análisis de Fourier · Ingeniería Civil · 10 ejercicios + Laboratorio libre")
