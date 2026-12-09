@@ -374,7 +374,7 @@ elif menu == "Señales sinusoidales":
     m3.metric("Periodo (s)", f"{datos['periodo_s']:.4f}")
     m4.metric("Fase φ", f"{datos['fase_grados']:.2f}°")
 
-    st.latex(r"x(t)=A\cos(2\pi f t+\varphi),\qquad \omega=2\pi f,\qquad T=\frac{1}{f}")
+    st.latex(r"x(t)=A\cos(2\pi f t+\varphi),\ \omega=2\pi f,\ T=\frac{1}{f}")
 
     fig, ax = plt.subplots(figsize=(10, 5))
     ax.plot(t, x, color=NAVY, linewidth=2, label="x(t)")
@@ -576,7 +576,7 @@ elif menu == "Aplicaciones civiles":
     ax.legend()
     st.pyplot(fig)
     cerrar_figura(fig)
-    st.latex(r"x(t)=A_0\,e^{-\zeta\omega_n t}\cos(\omega_d t),\qquad \omega_d=\omega_n\sqrt{1-\zeta^2}")
+    st.latex(r"x(t)=A_0\,e^{-\zeta\omega_n t}\cos(\omega_d t),\ \omega_d=\omega_n\sqrt{1-\zeta^2}")
 
 elif menu == "Laboratorio libre":
     st.header("Laboratorio libre · Análisis de señales propias")

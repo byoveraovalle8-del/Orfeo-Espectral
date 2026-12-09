@@ -120,9 +120,9 @@ def render_ejercicio(numero, st, NAVY, GOLD, CYAN, figura_a_bytes):
         x=np.where(np.abs(t)<=tau/2,A,0.0)
         f=np.linspace(-12,12,1600)
         X=A*tau*np.sinc(f*tau)
-        st.latex(r"x(t)=A\,\mathrm{rect}(t/\tau)\quad\Longrightarrow\quad"
-                 r"X(f)=A\tau\,\mathrm{sinc}(f\tau)")
-        st.latex(r"\mathrm{sinc}(f\tau)=0\;\Rightarrow\; f=\pm k/\tau,\quad k=1,2,3,\dots")
+        st.latex(r"x(t)=A\,\mathrm{rect}(t/\tau)")
+        st.latex(r"X(f)=A\tau\,\mathrm{sinc}(f\tau)")
+        st.latex(r"\mathrm{sinc}(f\tau)=0\ \Rightarrow\ f=\pm k/\tau,\ k=1,2,3,\dots")
         st.metric("X(0) = Aτ",f"{A*tau:.4f}")
         fig,axs=plt.subplots(1,2,figsize=(11,4))
         axs[0].plot(t,x,color=NAVY,lw=2); axs[0].set_title("Pulso rectangular")
@@ -144,8 +144,8 @@ def render_ejercicio(numero, st, NAVY, GOLD, CYAN, figura_a_bytes):
         freq=np.fft.fftfreq(N,1/fs)[:N//2]
         mag=2*np.abs(X[:N//2])/N
         err=float(np.max(np.abs(x-xr)))
-        st.latex(r"X[k]=\sum_{n=0}^{N-1}x[n]e^{-i2\pi kn/N},\quad"
-                 r"x[n]=\frac{1}{N}\sum_{k=0}^{N-1}X[k]e^{i2\pi kn/N}")
+        st.latex(r"X[k]=\sum_{n=0}^{N-1}x[n]e^{-i2\pi kn/N}")
+        st.latex(r"x[n]=\frac{1}{N}\sum_{k=0}^{N-1}X[k]e^{i2\pi kn/N}")
         c1,c2,c3=st.columns(3)
         c1.metric("Muestras",str(N)); c2.metric("Resolución Δf",f"{fs/N:.3f} Hz")
         c3.metric("Error máximo de reconstrucción",f"{err:.2e}")
@@ -175,7 +175,7 @@ def render_ejercicio(numero, st, NAVY, GOLD, CYAN, figura_a_bytes):
         c1.metric("Frecuencia de Nyquist",f"{nyq:.2f} Hz")
         c2.metric("Resolución Δf",f"{df:.3f} Hz")
         c3.metric("Número de muestras",str(N))
-        st.latex(r"f_s \geq 2 f_0 \quad\text{(Nyquist ideal)}, \qquad \Delta f=\frac{1}{T_{\mathrm{obs}}}")
+        st.latex(r"f_s \geq 2 f_0\ \text{(Nyquist ideal)},\ \Delta f=\frac{1}{T_{\mathrm{obs}}}")
         if fs < 2*f0: st.warning("La frecuencia de muestreo no satisface fs ≥ 2f₀: puede producirse aliasing.")
         else: st.success("Se satisface el criterio ideal de Nyquist para esta señal sinusoidal.")
         fig,ax=plt.subplots(figsize=(10,4.5))
@@ -221,8 +221,8 @@ def render_ejercicio(numero, st, NAVY, GOLD, CYAN, figura_a_bytes):
         axs[1].plot(freq[mask],amp[mask],color=CYAN); axs[1].set_title("Espectro FFT con ventana Hann")
         axs[1].set_xlabel("Frecuencia (Hz)"); axs[1].set_ylabel("Magnitud relativa")
         for ax in axs: ax.grid(alpha=.25)
-        st.latex(r"X_H[k]=\sum_{n=0}^{N-1}x[n]\,w[n]\,e^{-i2\pi kn/N},\qquad"
-                 r"w[n]=\sin^2\!\left(\frac{\pi n}{N-1}\right)")
+        st.latex(r"X_H[k]=\sum_{n=0}^{N-1}x[n]\,w[n]\,e^{-i2\pi kn/N}")
+        st.latex(r"w[n]=\sin^2\!\left(\frac{\pi n}{N-1}\right)")
         st.write(f"**Frecuencias modales introducidas en la simulación:** {f1:.2f} Hz y {f2:.2f} Hz.")
         st.write("**Picos espectrales principales aproximados (Hz):** "+", ".join(f"{v:.2f}" for v in sorted(fpeak)))
         st.warning("Este es un ejemplo sintético didáctico. No constituye diagnóstico estructural ni reemplaza mediciones, identificación modal ni evaluación profesional.")
